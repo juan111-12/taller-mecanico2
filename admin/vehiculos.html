@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Mecánico - Vehículos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .panel-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border: 2px solid #2c3e50;
+        }
+
+        .panel-header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .panel-section {
+            padding: 15px;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .section-title {
+            background-color: #ecf0f1;
+            padding: 8px 15px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: -15px -15px 15px -15px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #34495e;
+        }
+
+        .btn-primary {
+            background-color: #27ae60;
+        }
+
+        .btn-primary:hover {
+            background-color: #219a52;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background-color: #ecf0f1;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .back-link {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .back-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .panel-container {
+                margin: 10px;
+            }
+
+            .panel-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+
+            th, td {
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel-container">
+        <div class="panel-header">
+            <span>VEHÍCULOS</span>
+            <button class="btn btn-primary" onclick="showNuevoVehiculo()">[+ Nuevo]</button>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">BUSCAR VEHÍCULO</div>
+            <div class="search-box">
+                <input type="text" id="busqueda" placeholder="🔍 Buscar por patente, marca, modelo o propietario" onkeyup="buscarVehiculos()">
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">LISTADO DE VEHÍCULOS</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patente</th>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Propietario</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-vehiculos">
+                    <!-- Se llenará dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="back-link">
+            <a href="/admin/panel.html">← Volver al panel</a>
+        </div>
+    </div>
+
+    <script>
+        let adminUser = localStorage.getItem('adminUser') || '';
+        let vehiculos = [];
+        let clientes = [];
+
+        // Verificar si hay admin logueado
+        if (!adminUser) {
+            window.location.href = '/admin/index.html';
+        }
+
+        // Cargar vehículos y clientes
+        async function cargarDatos() {
+            try {
+                const [vehiculosResponse, clientesResponse] = await Promise.all([
+                    fetch('/api/vehiculos'),
+                    fetch('/api/clientes')
+                ]);
+
+                const vehiculosData = await vehiculosResponse.json();
+                const clientesData = await clientesResponse.json();
+
+                if (vehiculosData.success) {
+                    vehiculos = vehiculosData.vehiculos;
+                }
+
+                if (clientesData.success) {
+                    clientes = clientesData.clientes;
+                }
+
+                renderizarVehiculos(vehiculos);
+            } catch (error) {
+                console.log('Error al cargar datos');
+            }
+        }
+
+        function renderizarVehiculos(listaVehiculos) {
+            const tbody = document.getElementById('tabla-vehiculos');
+            tbody.innerHTML = '';
+
+            listaVehiculos.forEach(vehiculo => {
+                const cliente = clientes.find(c => c.id === vehiculo.clienteId);
+                const propietario = cliente ? `${cliente.nombre} ${cliente.apellido}` : 'Sin asignar';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${vehiculo.patente}</td>
+                    <td>${vehiculo.marca}</td>
+                    <td>${vehiculo.modelo}</td>
+                    <td>${propietario}</td>
+                    <td>${vehiculo.estado || 'Sin estado'}</td>
+                    <td class="actions">
+                        <button class="btn btn-small" onclick="verVehiculo('${vehiculo.id}')">Ver</button>
+                        <button class="btn btn-small" onclick="editarVehiculo('${vehiculo.id}')">Editar</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function buscarVehiculos() {
+            const busqueda = document.getElementById('busqueda').value.toLowerCase();
+            const filtrados = vehiculos.filter(vehiculo => {
+                const patente = vehiculo.patente.toLowerCase();
+                const marca = vehiculo.marca.toLowerCase();
+                const modelo = vehiculo.modelo.toLowerCase();
+                const cliente = clientes.find(c => c.id === vehiculo.clienteId);
+                const propietario = cliente ? `${cliente.nombre} ${cliente.apellido}`.toLowerCase() : '';
+                
+                return patente.includes(busqueda) || 
+                       marca.includes(busqueda) || 
+                       modelo.includes(busqueda) || 
+                       propietario.includes(busqueda);
+            });
+            renderizarVehiculos(filtrados);
+        }
+
+        function showNuevoVehiculo() {
+            window.location.href = '/admin/vehiculos-nuevo.html';
+        }
+
+        function verVehiculo(id) {
+            localStorage.setItem('vehiculoId', id);
+            window.location.href = '/admin/vehiculos-ver.html';
+        }
+
+        function editarVehiculo(id) {
+            localStorage.setItem('vehiculoId', id);
+            window.location.href = '/admin/vehiculos-editar.html';
+        }
+
+        cargarDatos();
+    </script>
+</body>
+</html>

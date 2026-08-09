@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ver Seguimiento - Panel Admin</title>
+    <link rel="stylesheet" href="/index.css">
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .info-section {
+            background-color: #2a2a2a;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+
+        .info-section h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            color: #3498db;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            width: 150px;
+            color: #e0e0e0;
+        }
+
+        .info-value {
+            color: #b0b0b0;
+        }
+
+        .estado-vigente {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .estado-proximo {
+            color: #f39c12;
+            font-weight: bold;
+        }
+
+        .estado-vencido {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .estado-realizado {
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-cancel {
+            background-color: #666;
+            margin-right: 10px;
+        }
+
+        .btn-cancel:hover {
+            background-color: #555;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+        }
+
+        .btn-success:hover {
+            background-color: #1e8449;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .back-btn {
+            margin-bottom: 20px;
+        }
+
+        .back-btn button {
+            background-color: #666;
+        }
+
+        .back-btn button:hover {
+            background-color: #555;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            color: #e0e0e0;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-btn">
+            <button class="btn" onclick="volver()">← Volver a Seguimientos</button>
+        </div>
+
+        <div class="header">
+            <h1>SEGUIMIENTO</h1>
+        </div>
+
+        <div class="info-section">
+            <h2>Vehículo</h2>
+            <div class="info-row">
+                <span class="info-label">Patente:</span>
+                <span class="info-value" id="vehiculo-patente">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Marca:</span>
+                <span class="info-value" id="vehiculo-marca">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Modelo:</span>
+                <span class="info-value" id="vehiculo-modelo">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Cliente:</span>
+                <span class="info-value" id="cliente-nombre">-</span>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>Seguimiento</h2>
+            <div class="info-row">
+                <span class="info-label">Tipo:</span>
+                <span class="info-value" id="seguimiento-tipo">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Último realizado:</span>
+                <span class="info-value" id="ultima-realizacion">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Próximo:</span>
+                <span class="info-value" id="proxima-fecha">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Kilometraje:</span>
+                <span class="info-value" id="kilometraje">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Estado:</span>
+                <span class="info-value" id="estado">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Fecha creación:</span>
+                <span class="info-value" id="fecha-creacion">-</span>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>Observaciones</h2>
+            <div class="info-row">
+                <span class="info-value" id="descripcion">-</span>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>Editar Seguimiento</h2>
+            <div class="form-group">
+                <label for="edit-proxima-fecha">Próxima fecha</label>
+                <input type="date" id="edit-proxima-fecha">
+            </div>
+            <div class="form-group">
+                <label for="edit-kilometraje">Kilometraje</label>
+                <input type="number" id="edit-kilometraje">
+            </div>
+            <div class="form-group">
+                <label for="edit-descripcion">Descripción</label>
+                <textarea id="edit-descripcion"></textarea>
+            </div>
+            <button class="btn" onclick="guardarCambios()">Guardar Cambios</button>
+        </div>
+
+        <div class="info-section">
+            <h2>Acciones</h2>
+            <div class="button-group">
+                <button class="btn btn-success" onclick="marcarRealizado()">Marcar como Realizado</button>
+                <button class="btn btn-cancel" onclick="marcarRealizadoConNuevaFecha()">Realizado + Nueva Fecha</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let seguimientoId = localStorage.getItem('seguimientoId');
+        let seguimiento = null;
+        let vehiculos = [];
+        let clientes = [];
+
+        async function cargarDatos() {
+            try {
+                // Cargar seguimiento
+                const response = await fetch('/api/seguimientos/' + seguimientoId);
+                const data = await response.json();
+                seguimiento = data.seguimiento;
+
+                // Cargar vehículos
+                const vehiculosResponse = await fetch('/api/vehiculos');
+                const vehiculosData = await vehiculosResponse.json();
+                vehiculos = vehiculosData.vehiculos || [];
+
+                // Cargar clientes
+                const clientesResponse = await fetch('/api/clientes');
+                const clientesData = await clientesResponse.json();
+                clientes = clientesData.clientes || [];
+
+                renderizarSeguimiento();
+            } catch (error) {
+                console.error('Error al cargar datos:', error);
+            }
+        }
+
+        function renderizarSeguimiento() {
+            if (!seguimiento) return;
+
+            const vehiculo = vehiculos.find(v => v.id === seguimiento.vehiculoId);
+            const cliente = vehiculo ? clientes.find(c => c.id === vehiculo.clienteId) : null;
+
+            // Vehículo
+            document.getElementById('vehiculo-patente').textContent = vehiculo ? vehiculo.patente : 'N/A';
+            document.getElementById('vehiculo-marca').textContent = vehiculo ? vehiculo.marca : 'N/A';
+            document.getElementById('vehiculo-modelo').textContent = vehiculo ? vehiculo.modelo : 'N/A';
+            document.getElementById('cliente-nombre').textContent = cliente ? `${cliente.nombre} ${cliente.apellido}` : 'N/A';
+
+            // Seguimiento
+            document.getElementById('seguimiento-tipo').textContent = seguimiento.tipo;
+            document.getElementById('ultima-realizacion').textContent = seguimiento.ultimaRealizacion 
+                ? new Date(seguimiento.ultimaRealizacion).toLocaleDateString('es-ES') 
+                : 'No realizado';
+            document.getElementById('proxima-fecha').textContent = new Date(seguimiento.proximaFecha).toLocaleDateString('es-ES');
+            document.getElementById('kilometraje').textContent = seguimiento.kilometraje ? seguimiento.kilometraje : '-';
+            document.getElementById('fecha-creacion').textContent = new Date(seguimiento.fechaCreacion).toLocaleDateString('es-ES');
+            document.getElementById('descripcion').textContent = seguimiento.descripcion || '-';
+
+            // Estado
+            const estadoElement = document.getElementById('estado');
+            estadoElement.textContent = seguimiento.estado;
+            estadoElement.className = 'info-value estado-' + seguimiento.estado.toLowerCase().replace(' ', '-');
+
+            // Editar campos
+            document.getElementById('edit-proxima-fecha').value = seguimiento.proximaFecha.split('T')[0];
+            document.getElementById('edit-kilometraje').value = seguimiento.kilometraje || '';
+            document.getElementById('edit-descripcion').value = seguimiento.descripcion || '';
+        }
+
+        async function guardarCambios() {
+            const proximaFecha = document.getElementById('edit-proxima-fecha').value;
+            const kilometraje = document.getElementById('edit-kilometraje').value;
+            const descripcion = document.getElementById('edit-descripcion').value;
+
+            try {
+                const response = await fetch('/api/seguimientos/' + seguimientoId, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        proximaFecha,
+                        kilometraje: kilometraje ? parseInt(kilometraje) : null,
+                        descripcion
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Seguimiento actualizado exitosamente');
+                    cargarDatos();
+                } else {
+                    alert('Error al actualizar: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error al conectar con el servidor');
+            }
+        }
+
+        async function marcarRealizado() {
+            if (!confirm('¿Marcar este seguimiento como realizado?')) return;
+
+            try {
+                const response = await fetch('/api/seguimientos/' + seguimientoId + '/realizado', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Seguimiento marcado como realizado');
+                    cargarDatos();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error al conectar con el servidor');
+            }
+        }
+
+        async function marcarRealizadoConNuevaFecha() {
+            const nuevaFecha = prompt('Ingrese la próxima fecha (YYYY-MM-DD):');
+            if (!nuevaFecha) return;
+
+            try {
+                const response = await fetch('/api/seguimientos/' + seguimientoId + '/realizado', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ nuevaFecha })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Seguimiento marcado como realizado con nueva fecha programada');
+                    cargarDatos();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error al conectar con el servidor');
+            }
+        }
+
+        function volver() {
+            window.location.href = '/admin/seguimientos.html';
+        }
+
+        cargarDatos();
+    </script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Mecánico - Clientes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .panel-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border: 2px solid #2c3e50;
+        }
+
+        .panel-header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .panel-section {
+            padding: 15px;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .section-title {
+            background-color: #ecf0f1;
+            padding: 8px 15px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: -15px -15px 15px -15px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #34495e;
+        }
+
+        .btn-primary {
+            background-color: #27ae60;
+        }
+
+        .btn-primary:hover {
+            background-color: #219a52;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background-color: #ecf0f1;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .back-link {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .back-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .panel-container {
+                margin: 10px;
+            }
+
+            .panel-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+
+            th, td {
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel-container">
+        <div class="panel-header">
+            <span>CLIENTES</span>
+            <button class="btn btn-primary" onclick="showNuevoCliente()">[+ Nuevo]</button>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">BUSCAR CLIENTE</div>
+            <div class="search-box">
+                <input type="text" id="busqueda" placeholder="🔍 Buscar por nombre, teléfono o patente" onkeyup="buscarClientes()">
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">LISTADO DE CLIENTES</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Vehículos</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-clientes">
+                    <!-- Se llenará dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="back-link">
+            <a href="/admin/panel.html">← Volver al panel</a>
+        </div>
+    </div>
+
+    <script>
+        let adminUser = localStorage.getItem('adminUser') || '';
+        let clientes = [];
+
+        // Verificar si hay admin logueado
+        if (!adminUser) {
+            window.location.href = '/admin/index.html';
+        }
+
+        // Cargar clientes
+        async function cargarClientes() {
+            try {
+                const response = await fetch('/api/clientes');
+                const data = await response.json();
+                
+                if (data.success) {
+                    clientes = data.clientes;
+                    renderizarClientes(clientes);
+                }
+            } catch (error) {
+                console.log('Error al cargar clientes');
+            }
+        }
+
+        function renderizarClientes(listaClientes) {
+            const tbody = document.getElementById('tabla-clientes');
+            tbody.innerHTML = '';
+
+            listaClientes.forEach(cliente => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${cliente.nombre} ${cliente.apellido}</td>
+                    <td>${cliente.telefono}</td>
+                    <td>${cliente.vehiculos ? cliente.vehiculos.length : 0}</td>
+                    <td class="actions">
+                        <button class="btn btn-small" onclick="verCliente('${cliente.id}')">Ver</button>
+                        <button class="btn btn-small" onclick="editarCliente('${cliente.id}')">Editar</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function buscarClientes() {
+            const busqueda = document.getElementById('busqueda').value.toLowerCase();
+            const filtrados = clientes.filter(cliente => {
+                const nombreCompleto = `${cliente.nombre} ${cliente.apellido}`.toLowerCase();
+                const telefono = cliente.telefono.toLowerCase();
+                const patentes = cliente.vehiculos ? cliente.vehiculos.map(v => v.patente).join(' ').toLowerCase() : '';
+                
+                return nombreCompleto.includes(busqueda) || 
+                       telefono.includes(busqueda) || 
+                       patentes.includes(busqueda);
+            });
+            renderizarClientes(filtrados);
+        }
+
+        function showNuevoCliente() {
+            window.location.href = '/admin/clientes-nuevo.html';
+        }
+
+        function verCliente(id) {
+            localStorage.setItem('clienteId', id);
+            window.location.href = '/admin/clientes-ver.html';
+        }
+
+        function editarCliente(id) {
+            localStorage.setItem('clienteId', id);
+            window.location.href = '/admin/clientes-editar.html';
+        }
+
+        cargarClientes();
+    </script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Mecánico - Ver Vehículo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .panel-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border: 2px solid #2c3e50;
+        }
+
+        .panel-header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .panel-section {
+            padding: 15px;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .section-title {
+            background-color: #ecf0f1;
+            padding: 8px 15px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: -15px -15px 15px -15px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .info-row {
+            padding: 5px 0;
+            display: flex;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #2c3e50;
+            min-width: 150px;
+        }
+
+        .info-value {
+            color: #34495e;
+        }
+
+        .vehiculo-titulo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .panel-buttons {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #34495e;
+        }
+
+        .btn-primary {
+            background-color: #27ae60;
+        }
+
+        .btn-primary:hover {
+            background-color: #219a52;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .back-link {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .back-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        .historial-item {
+            background-color: #ecf0f1;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .historial-item strong {
+            color: #2c3e50;
+        }
+
+        .recordatorio-item {
+            background-color: #ecf0f1;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .recordatorio-item strong {
+            color: #2c3e50;
+        }
+
+        .propietario-link {
+            color: #3498db;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .propietario-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .panel-container {
+                margin: 10px;
+            }
+
+            .info-row {
+                flex-direction: column;
+            }
+
+            .info-label {
+                min-width: auto;
+            }
+
+            .panel-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel-container">
+        <div class="panel-header">
+            FICHA DEL VEHÍCULO
+        </div>
+
+        <div class="panel-section">
+            <div class="vehiculo-titulo" id="vehiculo-titulo">FORD FOCUS</div>
+            <div class="info-row">
+                <span class="info-label">Patente:</span>
+                <span class="info-value" id="vehiculo-patente">AB123CD</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Propietario:</span>
+                <span class="info-value"><a class="propietario-link" onclick="verPropietario()" id="vehiculo-propietario">Juan Pérez</a></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Marca:</span>
+                <span class="info-value" id="vehiculo-marca">Ford</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Modelo:</span>
+                <span class="info-value" id="vehiculo-modelo">Focus</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Año:</span>
+                <span class="info-value" id="vehiculo-ano">2018</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Color:</span>
+                <span class="info-value" id="vehiculo-color">Blanco</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Tipo:</span>
+                <span class="info-value" id="vehiculo-tipo">Auto</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Combustible:</span>
+                <span class="info-value" id="vehiculo-combustible">Nafta</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Kilometraje:</span>
+                <span class="info-value" id="vehiculo-kilometraje">145.000 km</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Estado:</span>
+                <span class="info-value" id="vehiculo-estado">En revisión</span>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">ACCIONES RÁPIDAS</div>
+            <div class="panel-buttons">
+                <button class="btn btn-primary" onclick="nuevaAtencion()">[ Nueva Atención ]</button>
+                <button class="btn btn-small" onclick="verHistorial()">[ Historial ]</button>
+                <button class="btn btn-small" onclick="editarVehiculo()">[ Editar ]</button>
+                <button class="btn btn-small" onclick="verRecordatorios()">[ Recordatorios ]</button>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">HISTORIAL DEL VEHÍCULO</div>
+            <div id="historial-lista">
+                <!-- Se llenará dinámicamente -->
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">RECORDATORIOS</div>
+            <div id="recordatorios-lista">
+                <!-- Se llenará dinámicamente -->
+            </div>
+            <div class="panel-buttons">
+                <button class="btn btn-small" onclick="agregarRecordatorio()">Agregar Recordatorio</button>
+            </div>
+        </div>
+
+        <div class="panel-buttons">
+            <button class="btn btn-primary" onclick="nuevaAtencion()">Nueva Atención</button>
+            <button class="btn" onclick="editarVehiculo()">Editar</button>
+            <button class="btn" onclick="verHistorial()">Ver Historial</button>
+            <button class="btn" onclick="volver()">Volver</button>
+        </div>
+
+        <div class="back-link">
+            <a href="/admin/vehiculos.html">← Volver a vehículos</a>
+        </div>
+    </div>
+
+    <script>
+        let adminUser = localStorage.getItem('adminUser') || '';
+        let vehiculoId = localStorage.getItem('vehiculoId') || '';
+
+        // Verificar si hay admin logueado
+        if (!adminUser) {
+            window.location.href = '/admin/index.html';
+        }
+
+        if (!vehiculoId) {
+            window.location.href = '/admin/vehiculos.html';
+        }
+
+        // Cargar datos del vehículo
+        async function cargarVehiculo() {
+            try {
+                const response = await fetch('/api/vehiculos/' + vehiculoId);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const vehiculo = data.vehiculo;
+                    document.getElementById('vehiculo-titulo').textContent = `${vehiculo.marca} ${vehiculo.modelo}`.toUpperCase();
+                    document.getElementById('vehiculo-patente').textContent = vehiculo.patente;
+                    document.getElementById('vehiculo-marca').textContent = vehiculo.marca;
+                    document.getElementById('vehiculo-modelo').textContent = vehiculo.modelo;
+                    document.getElementById('vehiculo-ano').textContent = vehiculo.ano;
+                    document.getElementById('vehiculo-color').textContent = vehiculo.color || '-';
+                    document.getElementById('vehiculo-tipo').textContent = vehiculo.tipo || '-';
+                    document.getElementById('vehiculo-combustible').textContent = vehiculo.combustible || '-';
+                    document.getElementById('vehiculo-kilometraje').textContent = vehiculo.kilometraje ? `${vehiculo.kilometraje} km` : '-';
+                    document.getElementById('vehiculo-estado').textContent = vehiculo.estado || 'Sin estado';
+                    
+                    // Cargar propietario
+                    if (vehiculo.clienteId) {
+                        const clienteResponse = await fetch('/api/clientes/' + vehiculo.clienteId);
+                        const clienteData = await clienteResponse.json();
+                        
+                        if (clienteData.success) {
+                            const cliente = clienteData.cliente;
+                            document.getElementById('vehiculo-propietario').textContent = `${cliente.nombre} ${cliente.apellido}`;
+                            document.getElementById('vehiculo-propietario').dataset.clienteId = cliente.id;
+                        }
+                    }
+                    
+                    // Historial
+                    const historialLista = document.getElementById('historial-lista');
+                    historialLista.innerHTML = '';
+                    
+                    if (vehiculo.historial && vehiculo.historial.length > 0) {
+                        vehiculo.historial.forEach(item => {
+                            const div = document.createElement('div');
+                            div.className = 'historial-item';
+                            div.innerHTML = `
+                                <strong>${item.fecha}</strong><br>
+                                ${item.descripcion}<br>
+                                <span style="color: ${item.estado === 'Finalizado' ? '#27ae60' : '#e67e22'}">${item.estado}</span>
+                            `;
+                            historialLista.appendChild(div);
+                        });
+                    } else {
+                        historialLista.innerHTML = '<p>No hay historial registrado</p>';
+                    }
+                    
+                    // Recordatorios
+                    const recordatoriosLista = document.getElementById('recordatorios-lista');
+                    recordatoriosLista.innerHTML = '';
+                    
+                    if (vehiculo.recordatorios && vehiculo.recordatorios.length > 0) {
+                        vehiculo.recordatorios.forEach(rec => {
+                            const div = document.createElement('div');
+                            div.className = 'recordatorio-item';
+                            div.innerHTML = `
+                                <strong>${rec.titulo}</strong><br>
+                                ${rec.detalle}
+                            `;
+                            recordatoriosLista.appendChild(div);
+                        });
+                    } else {
+                        recordatoriosLista.innerHTML = '<p>No hay recordatorios configurados</p>';
+                    }
+                }
+            } catch (error) {
+                console.log('Error al cargar vehículo');
+            }
+        }
+
+        function verPropietario() {
+            const clienteId = document.getElementById('vehiculo-propietario').dataset.clienteId;
+            if (clienteId) {
+                localStorage.setItem('clienteId', clienteId);
+                window.location.href = '/admin/clientes-ver.html';
+            }
+        }
+
+        function editarVehiculo() {
+            window.location.href = '/admin/vehiculos-editar.html';
+        }
+
+        function nuevaAtencion() {
+            alert('Función para crear nueva atención - pendiente de implementar');
+        }
+
+        function verHistorial() {
+            alert('Función para ver historial completo - pendiente de implementar');
+        }
+
+        function verRecordatorios() {
+            alert('Función para ver recordatorios - pendiente de implementar');
+        }
+
+        function agregarRecordatorio() {
+            alert('Función para agregar recordatorio - pendiente de implementar');
+        }
+
+        function volver() {
+            window.location.href = '/admin/vehiculos.html';
+        }
+
+        cargarVehiculo();
+    </script>
+</body>
+</html>

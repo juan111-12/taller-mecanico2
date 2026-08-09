@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Mecánico - Ver Atención</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .panel-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border: 2px solid #2c3e50;
+        }
+
+        .panel-header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .panel-section {
+            padding: 15px;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .section-title {
+            background-color: #ecf0f1;
+            padding: 8px 15px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: -15px -15px 15px -15px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .info-row {
+            padding: 5px 0;
+            display: flex;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #2c3e50;
+            min-width: 150px;
+        }
+
+        .info-value {
+            color: #34495e;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background-color: #ecf0f1;
+            border: none;
+            border-bottom: 2px solid #2c3e50;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            margin-right: 2px;
+        }
+
+        .tab:hover {
+            background-color: #bdc3c7;
+        }
+
+        .tab.active {
+            background-color: white;
+            border-bottom: 2px solid white;
+            margin-bottom: -2px;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 15px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            font-family: 'Courier New', monospace;
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            font-family: 'Courier New', monospace;
+        }
+
+        .panel-buttons {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #34495e;
+        }
+
+        .btn-primary {
+            background-color: #27ae60;
+        }
+
+        .btn-primary:hover {
+            background-color: #219a52;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .back-link {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .back-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        .historial-item {
+            background-color: #ecf0f1;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .historial-item strong {
+            color: #2c3e50;
+        }
+
+        .presupuesto-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .presupuesto-total {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #2c3e50;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .panel-container {
+                margin: 10px;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                flex: 1;
+                min-width: 100px;
+                font-size: 0.8rem;
+                padding: 8px 10px;
+            }
+
+            .info-row {
+                flex-direction: column;
+            }
+
+            .info-label {
+                min-width: auto;
+            }
+
+            .panel-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel-container">
+        <div class="panel-header">
+            ATENCIÓN N° <span id="atencion-numero">00125</span>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('general')">📋 General</button>
+            <button class="tab" onclick="showTab('inspeccion')">🔍 Inspección</button>
+            <button class="tab" onclick="showTab('trabajos')">🔧 Trabajos</button>
+            <button class="tab" onclick="showTab('presupuesto')">💰 Presupuesto</button>
+            <button class="tab" onclick="showTab('historial')">📝 Historial</button>
+        </div>
+
+        <!-- Tab General -->
+        <div class="tab-content active" id="tab-general">
+            <div class="panel-section">
+                <div class="section-title">INFORMACIÓN DEL VEHÍCULO</div>
+                <div class="info-row">
+                    <span class="info-label">Vehículo:</span>
+                    <span class="info-value" id="vehiculo-info">AB123CD - Ford Focus</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Cliente:</span>
+                    <span class="info-value" id="cliente-info">Juan Pérez</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Kilometraje:</span>
+                    <span class="info-value" id="kilometraje">145.000 km</span>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">MOTIVO DEL INGRESO</div>
+                <div class="info-row">
+                    <span class="info-value" id="motivo">Ruido al frenar</span>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">ESTADO ACTUAL</div>
+                <div class="info-row">
+                    <span class="info-label">Estado:</span>
+                    <span class="info-value" id="estado">En revisión</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Fecha de ingreso:</span>
+                    <span class="info-value" id="fecha-ingreso">06/08/2026</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Recepcionista:</span>
+                    <span class="info-value" id="recepcionista">Juan</span>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">OBSERVACIONES</div>
+                <div class="form-group">
+                    <textarea id="observaciones" placeholder="Agregar observaciones..."></textarea>
+                </div>
+                <div class="panel-buttons">
+                    <button class="btn btn-small" onclick="guardarObservaciones()">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Inspección -->
+        <div class="tab-content" id="tab-inspeccion">
+            <div class="panel-section">
+                <div class="section-title">REVISIÓN</div>
+                <div class="form-group">
+                    <textarea id="revision" placeholder="Detalles de la revisión..."></textarea>
+                </div>
+                <div class="panel-buttons">
+                    <button class="btn btn-small" onclick="guardarRevision()">Guardar Revisión</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">DIAGNÓSTICO</div>
+                <div class="form-group">
+                    <textarea id="diagnostico" placeholder="Diagnóstico del problema..."></textarea>
+                </div>
+                <div class="panel-buttons">
+                    <button class="btn btn-small" onclick="guardarDiagnostico()">Guardar Diagnóstico</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Trabajos -->
+        <div class="tab-content" id="tab-trabajos">
+            <div class="panel-section">
+                <div class="section-title">TRABAJOS RECOMENDADOS</div>
+                <div class="form-group">
+                    <textarea id="trabajos-recomendados" placeholder="Trabajos recomendados..."></textarea>
+                </div>
+                <div class="panel-buttons">
+                    <button class="btn btn-small" onclick="guardarTrabajosRecomendados()">Guardar</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">TRABAJOS REALIZADOS</div>
+                <div class="form-group">
+                    <textarea id="trabajos-realizados" placeholder="Trabajos realizados..."></textarea>
+                </div>
+                <div class="panel-buttons">
+                    <button class="btn btn-small" onclick="guardarTrabajosRealizados()">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Presupuesto -->
+        <div class="tab-content" id="tab-presupuesto">
+            <div class="panel-section">
+                <div class="section-title">PRESUPUESTO</div>
+                <div class="presupuesto-row">
+                    <span>Mano de obra:</span>
+                    <span id="presupuesto-mano-obra">$0</span>
+                </div>
+                <div class="presupuesto-row">
+                    <span>Repuestos:</span>
+                    <span id="presupuesto-repuestos">$0</span>
+                </div>
+                <div class="presupuesto-row">
+                    <span>Otros:</span>
+                    <span id="presupuesto-otros">$0</span>
+                </div>
+                <div class="presupuesto-row presupuesto-total">
+                    <span>Total:</span>
+                    <span id="presupuesto-total">$0</span>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">EDITAR PRESUPUESTO</div>
+                <div class="form-group">
+                    <label for="mano-obra">Mano de obra</label>
+                    <input type="number" id="mano-obra" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label for="repuestos">Repuestos</label>
+                    <input type="number" id="repuestos" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label for="otros">Otros</label>
+                    <input type="number" id="otros" placeholder="0">
+                </div>
+                <div class="panel-buttons">
+                    <button class="btn btn-primary" onclick="guardarPresupuesto()">Guardar Presupuesto</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Historial -->
+        <div class="tab-content" id="tab-historial">
+            <div class="panel-section">
+                <div class="section-title">HISTORIAL DE CAMBIOS</div>
+                <div id="historial-lista">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">CAMBIAR ESTADO</div>
+            <div class="form-group">
+                <select id="nuevo-estado">
+                    <option value="Vehículo recibido">Vehículo recibido</option>
+                    <option value="En revisión">En revisión</option>
+                    <option value="Diagnóstico realizado">Diagnóstico realizado</option>
+                    <option value="En reparación">En reparación</option>
+                    <option value="Listo para retirar">Listo para retirar</option>
+                    <option value="Entregado">Entregado</option>
+                </select>
+            </div>
+            <div class="panel-buttons">
+                <button class="btn btn-primary" onclick="cambiarEstado()">Cambiar Estado</button>
+            </div>
+        </div>
+
+        <div class="panel-buttons">
+            <button class="btn btn-primary" onclick="guardarTodo()">Guardar Todo</button>
+            <button class="btn" onclick="volver()">Volver</button>
+        </div>
+
+        <div class="back-link">
+            <a href="/admin/atenciones.html">← Volver a atenciones</a>
+        </div>
+    </div>
+
+    <script>
+        let adminUser = localStorage.getItem('adminUser') || '';
+        let atencionId = localStorage.getItem('atencionId') || '';
+
+        // Verificar si hay admin logueado
+        if (!adminUser) {
+            window.location.href = '/admin/index.html';
+        }
+
+        if (!atencionId) {
+            window.location.href = '/admin/atenciones.html';
+        }
+
+        function showTab(tabName) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Mostrar el tab seleccionado
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Cargar datos de la atención
+        async function cargarAtencion() {
+            try {
+                const response = await fetch('/api/atenciones/' + atencionId);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const atencion = data.atencion;
+                    document.getElementById('atencion-numero').textContent = atencion.numero;
+                    document.getElementById('motivo').textContent = atencion.motivo;
+                    document.getElementById('kilometraje').textContent = atencion.kilometraje ? `${atencion.kilometraje} km` : '-';
+                    document.getElementById('estado').textContent = atencion.estado || 'Sin estado';
+                    document.getElementById('fecha-ingreso').textContent = new Date(atencion.fecha).toLocaleDateString('es-ES');
+                    document.getElementById('recepcionista').textContent = atencion.recepcionista || '-';
+                    document.getElementById('observaciones').value = atencion.observaciones || '';
+                    document.getElementById('revision').value = atencion.revision || '';
+                    document.getElementById('diagnostico').value = atencion.diagnostico || '';
+                    document.getElementById('trabajos-recomendados').value = atencion.trabajosRecomendados || '';
+                    document.getElementById('trabajos-realizados').value = atencion.trabajosRealizados || '';
+                    
+                    // Presupuesto
+                    const presupuesto = atencion.presupuesto || { manoObra: 0, repuestos: 0, otros: 0 };
+                    document.getElementById('presupuesto-mano-obra').textContent = `$${presupuesto.manoObra || 0}`;
+                    document.getElementById('presupuesto-repuestos').textContent = `$${presupuesto.repuestos || 0}`;
+                    document.getElementById('presupuesto-otros').textContent = `$${presupuesto.otros || 0}`;
+                    document.getElementById('presupuesto-total').textContent = `$${(presupuesto.manoObra || 0) + (presupuesto.repuestos || 0) + (presupuesto.otros || 0)}`;
+                    document.getElementById('mano-obra').value = presupuesto.manoObra || 0;
+                    document.getElementById('repuestos').value = presupuesto.repuestos || 0;
+                    document.getElementById('otros').value = presupuesto.otros || 0;
+                    
+                    // Cargar vehículo y cliente
+                    const vehiculoResponse = await fetch('/api/vehiculos/' + atencion.vehiculoId);
+                    const vehiculoData = await vehiculoResponse.json();
+                    
+                    if (vehiculoData.success) {
+                        const vehiculo = vehiculoData.vehiculo;
+                        document.getElementById('vehiculo-info').textContent = `${vehiculo.patente} - ${vehiculo.marca} ${vehiculo.modelo}`;
+                        
+                        const clienteResponse = await fetch('/api/clientes/' + vehiculo.clienteId);
+                        const clienteData = await clienteResponse.json();
+                        
+                        if (clienteData.success) {
+                            const cliente = clienteData.cliente;
+                            document.getElementById('cliente-info').textContent = `${cliente.nombre} ${cliente.apellido}`;
+                        }
+                    }
+                    
+                    // Historial
+                    const historialLista = document.getElementById('historial-lista');
+                    historialLista.innerHTML = '';
+                    
+                    if (atencion.historial && atencion.historial.length > 0) {
+                        atencion.historial.forEach(item => {
+                            const div = document.createElement('div');
+                            div.className = 'historial-item';
+                            const fecha = new Date(item.fecha).toLocaleString('es-ES');
+                            div.innerHTML = `
+                                <strong>${fecha}</strong><br>
+                                ${item.descripcion}
+                            `;
+                            historialLista.appendChild(div);
+                        });
+                    } else {
+                        historialLista.innerHTML = '<p>No hay historial registrado</p>';
+                    }
+                    
+                    // Setear estado actual en el select
+                    document.getElementById('nuevo-estado').value = atencion.estado || 'Vehículo recibido';
+                }
+            } catch (error) {
+                console.log('Error al cargar atención');
+            }
+        }
+
+        async function guardarObservaciones() {
+            await guardarCampo('observaciones', document.getElementById('observaciones').value);
+        }
+
+        async function guardarRevision() {
+            await guardarCampo('revision', document.getElementById('revision').value);
+        }
+
+        async function guardarDiagnostico() {
+            await guardarCampo('diagnostico', document.getElementById('diagnostico').value);
+        }
+
+        async function guardarTrabajosRecomendados() {
+            await guardarCampo('trabajosRecomendados', document.getElementById('trabajos-recomendados').value);
+        }
+
+        async function guardarTrabajosRealizados() {
+            await guardarCampo('trabajosRealizados', document.getElementById('trabajos-realizados').value);
+        }
+
+        async function guardarPresupuesto() {
+            const presupuesto = {
+                manoObra: parseInt(document.getElementById('mano-obra').value) || 0,
+                repuestos: parseInt(document.getElementById('repuestos').value) || 0,
+                otros: parseInt(document.getElementById('otros').value) || 0
+            };
+            
+            try {
+                const response = await fetch('/api/atenciones/' + atencionId + '/presupuesto', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ presupuesto })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Presupuesto guardado');
+                    cargarAtencion();
+                }
+            } catch (error) {
+                alert('Error al guardar presupuesto');
+            }
+        }
+
+        async function guardarCampo(campo, valor) {
+            try {
+                const response = await fetch('/api/atenciones/' + atencionId, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ [campo]: valor })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Guardado exitosamente');
+                }
+            } catch (error) {
+                alert('Error al guardar');
+            }
+        }
+
+        async function cambiarEstado() {
+            const nuevoEstado = document.getElementById('nuevo-estado').value;
+            
+            try {
+                const response = await fetch('/api/atenciones/' + atencionId + '/estado', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ estado: nuevoEstado })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Estado cambiado exitosamente');
+                    cargarAtencion();
+                }
+            } catch (error) {
+                alert('Error al cambiar estado');
+            }
+        }
+
+        async function guardarTodo() {
+            const observaciones = document.getElementById('observaciones').value;
+            const revision = document.getElementById('revision').value;
+            const diagnostico = document.getElementById('diagnostico').value;
+            const trabajosRecomendados = document.getElementById('trabajos-recomendados').value;
+            const trabajosRealizados = document.getElementById('trabajos-realizados').value;
+            const presupuesto = {
+                manoObra: parseInt(document.getElementById('mano-obra').value) || 0,
+                repuestos: parseInt(document.getElementById('repuestos').value) || 0,
+                otros: parseInt(document.getElementById('otros').value) || 0
+            };
+
+            try {
+                const response = await fetch('/api/atenciones/' + atencionId + '/completo', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        observaciones,
+                        revision,
+                        diagnostico,
+                        trabajosRecomendados,
+                        trabajosRealizados,
+                        presupuesto
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Todos los datos guardados exitosamente');
+                    cargarAtencion();
+                } else {
+                    alert('Error al guardar: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error al conectar con el servidor');
+            }
+        }
+
+        function volver() {
+            window.location.href = '/admin/atenciones.html';
+        }
+
+        cargarAtencion();
+    </script>
+</body>
+</html>

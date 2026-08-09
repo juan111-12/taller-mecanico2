@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Mecánico - Nueva Atención</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .panel-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background-color: white;
+            border: 2px solid #2c3e50;
+        }
+
+        .panel-header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .panel-section {
+            padding: 15px;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .section-title {
+            background-color: #ecf0f1;
+            padding: 8px 15px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: -15px -15px 15px -15px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            font-family: 'Courier New', monospace;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            font-family: 'Courier New', monospace;
+        }
+
+        .vehiculo-encontrado {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .vehiculo-encontrado strong {
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .panel-buttons {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #34495e;
+        }
+
+        .btn-primary {
+            background-color: #27ae60;
+        }
+
+        .btn-primary:hover {
+            background-color: #219a52;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .message.success {
+            color: #27ae60;
+        }
+
+        .message.error {
+            color: #e74c3c;
+        }
+
+        .back-link {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .back-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .panel-container {
+                margin: 10px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .panel-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel-container">
+        <div class="panel-header">
+            NUEVA ATENCIÓN
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">SELECCIONAR VEHÍCULO</div>
+            <div class="search-box">
+                <input type="text" id="busqueda-patente" placeholder="Buscar patente" onkeyup="buscarVehiculo()">
+                <button class="btn" onclick="buscarVehiculo()">Buscar</button>
+            </div>
+            <div id="vehiculo-encontrado" style="display: none;">
+                <div class="vehiculo-encontrado">
+                    <strong id="vehiculo-patente">AB123CD</strong><br>
+                    <span id="vehiculo-info">Ford Focus - Juan Pérez</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">MOTIVO DEL INGRESO</div>
+            <div class="form-group">
+                <textarea id="motivo" placeholder="Describa el motivo del ingreso..."></textarea>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">DATOS ADICIONALES</div>
+            <div class="form-group">
+                <label for="kilometraje">Kilometraje</label>
+                <input type="number" id="kilometraje" placeholder="Kilometraje actual">
+            </div>
+            <div class="form-group">
+                <label for="fecha">Fecha de ingreso</label>
+                <input type="date" id="fecha">
+            </div>
+            <div class="form-group">
+                <label for="recepcionista">Recepcionista</label>
+                <input type="text" id="recepcionista" placeholder="Nombre del recepcionista">
+            </div>
+        </div>
+
+        <div class="panel-buttons">
+            <button class="btn btn-primary" onclick="crearAtencion()">Crear Atención</button>
+            <button class="btn btn-danger" onclick="cancelar()">Cancelar</button>
+        </div>
+
+        <p id="message" class="message"></p>
+
+        <div class="back-link">
+            <a href="/admin/atenciones.html">← Volver a atenciones</a>
+        </div>
+    </div>
+
+    <script>
+        let adminUser = localStorage.getItem('adminUser') || '';
+        let vehiculos = [];
+        let clientes = [];
+        let vehiculoSeleccionado = null;
+
+        // Verificar si hay admin logueado
+        if (!adminUser) {
+            window.location.href = '/admin/index.html';
+        }
+
+        // Establecer fecha actual
+        document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+
+        // Cargar vehículos y clientes
+        async function cargarDatos() {
+            try {
+                const [vehiculosResponse, clientesResponse] = await Promise.all([
+                    fetch('/api/vehiculos'),
+                    fetch('/api/clientes')
+                ]);
+
+                const vehiculosData = await vehiculosResponse.json();
+                const clientesData = await clientesResponse.json();
+
+                if (vehiculosData.success) {
+                    vehiculos = vehiculosData.vehiculos;
+                }
+
+                if (clientesData.success) {
+                    clientes = clientesData.clientes;
+                }
+            } catch (error) {
+                console.log('Error al cargar datos');
+            }
+        }
+
+        function buscarVehiculo() {
+            const patente = document.getElementById('busqueda-patente').value.toUpperCase();
+            const vehiculoEncontradoDiv = document.getElementById('vehiculo-encontrado');
+            
+            if (patente.length < 3) {
+                vehiculoEncontradoDiv.style.display = 'none';
+                vehiculoSeleccionado = null;
+                return;
+            }
+
+            const vehiculo = vehiculos.find(v => v.patente === patente);
+
+            if (vehiculo) {
+                const cliente = clientes.find(c => c.id === vehiculo.clienteId);
+                const clienteNombre = cliente ? `${cliente.nombre} ${cliente.apellido}` : 'Sin cliente';
+                
+                document.getElementById('vehiculo-patente').textContent = vehiculo.patente;
+                document.getElementById('vehiculo-info').textContent = `${vehiculo.marca} ${vehiculo.modelo} - ${clienteNombre}`;
+                vehiculoEncontradoDiv.style.display = 'block';
+                vehiculoSeleccionado = vehiculo;
+                
+                // Autocompletar kilometraje si existe
+                if (vehiculo.kilometraje) {
+                    document.getElementById('kilometraje').value = vehiculo.kilometraje;
+                }
+            } else {
+                vehiculoEncontradoDiv.style.display = 'none';
+                vehiculoSeleccionado = null;
+            }
+        }
+
+        async function crearAtencion() {
+            if (!vehiculoSeleccionado) {
+                document.getElementById('message').textContent = 'Debe seleccionar un vehículo';
+                document.getElementById('message').className = 'message error';
+                return;
+            }
+
+            const motivo = document.getElementById('motivo').value;
+            const kilometraje = document.getElementById('kilometraje').value;
+            const fecha = document.getElementById('fecha').value;
+            const recepcionista = document.getElementById('recepcionista').value;
+            const messageEl = document.getElementById('message');
+
+            if (!motivo) {
+                messageEl.textContent = 'El motivo es obligatorio';
+                messageEl.className = 'message error';
+                return;
+            }
+
+            try {
+                // Generar número de atención
+                const response = await fetch('/api/atenciones/numero');
+                const numeroData = await response.json();
+                const numero = numeroData.numero || 1;
+
+                const atencionResponse = await fetch('/api/atenciones', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        numero,
+                        vehiculoId: vehiculoSeleccionado.id,
+                        motivo,
+                        kilometraje: kilometraje || vehiculoSeleccionado.kilometraje || 0,
+                        fecha,
+                        recepcionista
+                    })
+                });
+
+                const data = await atencionResponse.json();
+
+                if (data.success) {
+                    messageEl.textContent = data.message;
+                    messageEl.className = 'message success';
+                    
+                    // Actualizar estado del vehículo
+                    await actualizarEstadoVehiculo(vehiculoSeleccionado.id, 'En revisión');
+                    
+                    setTimeout(() => {
+                        localStorage.setItem('atencionId', data.atencion.id);
+                        window.location.href = '/admin/atenciones-ver.html';
+                    }, 1500);
+                } else {
+                    messageEl.textContent = data.message;
+                    messageEl.className = 'message error';
+                }
+            } catch (error) {
+                messageEl.textContent = 'Error al conectar con el servidor';
+                messageEl.className = 'message error';
+            }
+        }
+
+        async function actualizarEstadoVehiculo(vehiculoId, estado) {
+            try {
+                await fetch('/api/vehiculos/' + vehiculoId, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ estado })
+                });
+            } catch (error) {
+                console.log('Error al actualizar estado del vehículo');
+            }
+        }
+
+        function cancelar() {
+            window.location.href = '/admin/atenciones.html';
+        }
+
+        cargarDatos();
+    </script>
+</body>
+</html>

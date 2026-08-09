@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimientos - Panel Admin</title>
+    <link rel="stylesheet" href="/index.css">
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            color: #e0e0e0;
+            box-sizing: border-box;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #2a2a2a;
+            border: 1px solid #333;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            background-color: #333;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background-color: #3a3a3a;
+        }
+
+        .estado-vigente {
+            color: #27ae60;
+        }
+
+        .estado-proximo {
+            color: #f39c12;
+        }
+
+        .estado-vencido {
+            color: #e74c3c;
+        }
+
+        .estado-realizado {
+            color: #3498db;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .btn-view {
+            background-color: #3498db;
+        }
+
+        .btn-view:hover {
+            background-color: #2980b9;
+        }
+
+        .back-btn {
+            margin-bottom: 20px;
+        }
+
+        .back-btn button {
+            background-color: #666;
+        }
+
+        .back-btn button:hover {
+            background-color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-btn">
+            <button class="btn" onclick="volver()">← Volver al Panel</button>
+        </div>
+
+        <div class="header">
+            <h1>SEGUIMIENTOS</h1>
+            <button class="btn" onclick="nuevoSeguimiento()">+ Nuevo Seguimiento</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="search" placeholder="🔍 Buscar por patente, cliente o tipo..." onkeyup="filtrarSeguimientos()">
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Patente</th>
+                    <th>Cliente</th>
+                    <th>Tipo</th>
+                    <th>Próxima Fecha</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="seguimientos-table">
+                <!-- Se llenará dinámicamente -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        let seguimientos = [];
+        let vehiculos = [];
+        let clientes = [];
+
+        async function cargarDatos() {
+            try {
+                // Cargar seguimientos
+                const seguimientosResponse = await fetch('/api/seguimientos');
+                const seguimientosData = await seguimientosResponse.json();
+                seguimientos = seguimientosData.seguimientos || [];
+
+                // Cargar vehículos
+                const vehiculosResponse = await fetch('/api/vehiculos');
+                const vehiculosData = await vehiculosResponse.json();
+                vehiculos = vehiculosData.vehiculos || [];
+
+                // Cargar clientes
+                const clientesResponse = await fetch('/api/clientes');
+                const clientesData = await clientesResponse.json();
+                clientes = clientesData.clientes || [];
+
+                renderizarSeguimientos();
+            } catch (error) {
+                console.error('Error al cargar datos:', error);
+            }
+        }
+
+        function renderizarSeguimientos(filtro = '') {
+            const tbody = document.getElementById('seguimientos-table');
+            tbody.innerHTML = '';
+
+            const filtroLower = filtro.toLowerCase();
+
+            const seguimientosFiltrados = seguimientos.filter(s => {
+                const vehiculo = vehiculos.find(v => v.id === s.vehiculoId);
+                const cliente = vehiculo ? clientes.find(c => c.id === vehiculo.clienteId) : null;
+                
+                const patente = vehiculo ? vehiculo.patente.toLowerCase() : '';
+                const clienteNombre = cliente ? `${cliente.nombre} ${cliente.apellido}`.toLowerCase() : '';
+                const tipo = s.tipo.toLowerCase();
+
+                return patente.includes(filtroLower) || 
+                       clienteNombre.includes(filtroLower) || 
+                       tipo.includes(filtroLower);
+            });
+
+            seguimientosFiltrados.forEach(s => {
+                const vehiculo = vehiculos.find(v => v.id === s.vehiculoId);
+                const cliente = vehiculo ? clientes.find(c => c.id === vehiculo.clienteId) : null;
+
+                const estadoClass = `estado-${s.estado.toLowerCase().replace(' ', '-')}`;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${s.numero}</td>
+                    <td>${vehiculo ? vehiculo.patente : 'N/A'}</td>
+                    <td>${cliente ? `${cliente.nombre} ${cliente.apellido}` : 'N/A'}</td>
+                    <td>${s.tipo}</td>
+                    <td>${new Date(s.proximaFecha).toLocaleDateString('es-ES')}</td>
+                    <td class="${estadoClass}">${s.estado}</td>
+                    <td class="actions">
+                        <button class="btn btn-small btn-view" onclick="verSeguimiento('${s.id}')">Ver</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filtrarSeguimientos() {
+            const filtro = document.getElementById('search').value;
+            renderizarSeguimientos(filtro);
+        }
+
+        function nuevoSeguimiento() {
+            window.location.href = '/admin/seguimientos-nuevo.html';
+        }
+
+        function verSeguimiento(id) {
+            localStorage.setItem('seguimientoId', id);
+            window.location.href = '/admin/seguimientos-ver.html';
+        }
+
+        function volver() {
+            window.location.href = '/admin/panel.html';
+        }
+
+        cargarDatos();
+    </script>
+</body>
+</html>
